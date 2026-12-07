@@ -81,9 +81,13 @@ section h3 {
 }
 
 .participants-section h5 {
-  margin-bottom: 6px;
-  color: #43536a;
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #334155;
   font-size: 0.9rem;
+  background: #edf2f7;
+  border-radius: 999px;
+  padding: 3px 9px;
 }
 
 .participants-list {
@@ -99,7 +103,23 @@ section h3 {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 2px 0;
+  min-height: 34px;
+  padding: 4px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.participants-list li:last-child {
+  border-bottom: 0;
+}
+
+.participant-name {
+  min-width: 0;
+}
+
+.participants-list .participants-empty {
+  justify-content: flex-start;
+  color: #7a8798;
+  font-style: italic;
 }
 
 .participant-remove {

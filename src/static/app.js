@@ -7,7 +7,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // Function to fetch activities from API
   async function fetchActivities() {
     try {
-      const response = await fetch("/activities");
+      const response = await fetch(`/activities?ts=${Date.now()}`, {
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        throw new Error("Unable to load activities");
+      }
       const activities = await response.json();
 
       // Clear loading message
@@ -37,28 +42,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const participantsList = document.createElement("ul");
         participantsList.className = "participants-list";
-        details.participants.forEach((participant) => {
-          const participantItem = document.createElement("li");
-          participantItem.textContent = participant;
+        if (details.participants.length === 0) {
+          const emptyItem = document.createElement("li");
+          emptyItem.className = "participants-empty";
+          emptyItem.textContent = "No participants yet";
+          participantsList.appendChild(emptyItem);
+        } else {
+          details.participants.forEach((participant) => {
+            const participantItem = document.createElement("li");
 
-          const removeButton = document.createElement("button");
-          removeButton.type = "button";
-          removeButton.className = "participant-remove";
-          removeButton.setAttribute("aria-label", `Unregister ${participant} from ${name}`);
-          removeButton.title = `Unregister ${participant}`;
-          removeButton.dataset.activity = name;
-          removeButton.dataset.email = participant;
+            const participantName = document.createElement("span");
+            participantName.className = "participant-name";
+            participantName.textContent = participant;
+            participantItem.appendChild(participantName);
 
-          const removeIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          removeIcon.setAttribute("viewBox", "0 0 24 24");
-          removeIcon.setAttribute("aria-hidden", "true");
-          const removeIconPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          removeIconPath.setAttribute("d", "M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14m-6 4v6m4-6v6");
-          removeIcon.appendChild(removeIconPath);
-          removeButton.appendChild(removeIcon);
-          participantItem.appendChild(removeButton);
-          participantsList.appendChild(participantItem);
-        });
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "participant-remove";
+            removeButton.setAttribute("aria-label", `Unregister ${participant} from ${name}`);
+            removeButton.title = `Unregister ${participant}`;
+            removeButton.dataset.activity = name;
+            removeButton.dataset.email = participant;
+
+            const removeIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            removeIcon.setAttribute("viewBox", "0 0 24 24");
+            removeIcon.setAttribute("aria-hidden", "true");
+            const removeIconPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            removeIconPath.setAttribute("d", "M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14m-6 4v6m4-6v6");
+            removeIcon.appendChild(removeIconPath);
+            removeButton.appendChild(removeIcon);
+            participantItem.appendChild(removeButton);
+            participantsList.appendChild(participantItem);
+          });
+        }
         participantsSection.appendChild(participantsList);
         activityCard.appendChild(participantsSection);
 
